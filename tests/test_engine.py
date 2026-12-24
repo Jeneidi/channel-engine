@@ -242,3 +242,25 @@ class Run(unittest.TestCase):
         source.write_bytes(b"changed")
         with self.assertRaises(ValueError):
             post.post(source, both, yes, fake, receipt)
+
+    def test_only_reviewed_bytes_are_published(self):
+        source = self.root / "export"
+        source.write_bytes(b"reviewed")
+        both = [review.Verdict(name, review.digest(source), ()) for name in ("media", "captions")]
+        fake = post.FakePublisher(self.root / "published")
+
+        def swap():
+            source.write_bytes(b"swapped")
+            return True, "open"
+        with self.assertRaises(ValueError):
+            post.post(source, both, swap, fake, self.root / "receipt")
+        self.assertFalse(fake.folder.exists())
+        source.write_bytes(b"reviewed")
+        fake.folder.mkdir()
+        victim = self.root / "victim"
+        victim.write_bytes(b"mine")
+        name = review.digest(source)
+        (fake.folder / (name + ".part")).symlink_to(victim)
+        post.post(source, both, lambda: (True, "open"), fake, self.root / "receipt")
+        self.assertEqual(victim.read_bytes(), b"mine")
+        self.assertFalse((fake.folder / (name + ".mp4")).is_symlink())

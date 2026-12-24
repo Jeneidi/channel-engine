@@ -2,6 +2,7 @@
 from bisect import bisect_right
 from pathlib import Path
 from shutil import copyfile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from typing import Protocol
 from zoneinfo import ZoneInfo
 
@@ -80,8 +81,13 @@ class FakePublisher:
         self.folder.mkdir(parents=True, exist_ok=True)
         # Content addressing makes a retry after a lost receipt idempotent.
         target = self.folder / (digest(source) + ".mp4")
+        if target.is_symlink():
+            raise ValueError("publication target is a link")
         if not target.exists():
-            copyfile(source, target.with_suffix(".part")).replace(target)
+            # A random new file, so a link planted in the folder cannot redirect the write.
+            with NamedTemporaryFile(dir=self.folder, delete=False) as part:
+                part.write(source.read_bytes())
+            Path(part.name).replace(target)
         return target
 
 
@@ -90,7 +96,11 @@ def post(source, verdicts, gate, publisher: Publisher, receipt, *, agents=False)
         raise ValueError("need all independent passes on this export")
     allowed, why = gate()  # recheck at the point of publication
     if allowed:
-        target = publisher.publish(source)
+        with TemporaryDirectory() as private:  # publish the reviewed bytes, even if the export changes now
+            snapshot = Path(copyfile(source, Path(private) / source.name))
+            if digest(snapshot) != verdicts[0].sha256:
+                raise ValueError("export changed after review")
+            target = publisher.publish(snapshot)
         if not target.is_file() or digest(target) != verdicts[0].sha256:
             raise ValueError("post verification failed")
         record(receipt, {"verified": True, "sha256": verdicts[0].sha256})
