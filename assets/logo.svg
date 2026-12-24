@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Channel Engine">
+  <!-- A viewer curve falls, the next video lifts it: the line climbs into a play button. -->
+  <path d="M7 14C12 40 18 52 27 52C35 52 37 42 41 31" fill="none" stroke="#CC785C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 8L59 20L36 32Z" fill="#D4A27F" stroke="#D4A27F" stroke-width="4" stroke-linejoin="round"/>
+</svg>

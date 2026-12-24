@@ -1,0 +1,19 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-liberation
+      - run: python3 -m unittest discover -s tests -v
+      - run: |
+          timeout 90 python3 -m channel_engine demo
+          test -s demo-output/amber/receipt.json
+          test ! -e demo-output/blue/published
+          grep -q '"posted": false' demo-output/blue/result.json

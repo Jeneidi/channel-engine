@@ -1,0 +1,37 @@
+{
+  "channels": 44,
+  "largest_loss_channels": {
+    "EARLY": 37,
+    "PAYOFF": 5
+  },
+  "spearman": {
+    "channel_bootstrap_95": [
+      -0.0139,
+      0.1797
+    ],
+    "channels": 44,
+    "pairs": 844,
+    "rho": 0.0804
+  },
+  "videos": 844,
+  "watch_ratio": {
+    "r3s": {
+      "median": 1.13494,
+      "n": 844
+    },
+    "r50": {
+      "median": 0.53145,
+      "n": 844
+    },
+    "r_end": {
+      "median": 0.30209,
+      "n": 844
+    }
+  },
+  "winner_gap_channels": {
+    "EARLY": 23,
+    "HOOK": 3,
+    "MID": 3,
+    "PAYOFF": 2
+  }
+}
