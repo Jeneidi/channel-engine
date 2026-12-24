@@ -7,19 +7,38 @@
 
 # Channel Engine
 
-I run eight YouTube channels with an automated daily workflow. This is that workflow, cut down to nine small files you can run on your own computer in one command.
+I run eight YouTube channels. In [production](https://mjeneidi.com/agents#channel-system), one agent builds a video.
+Two fresh reviewers work in parallel. Each gets the request, exact file and pass criteria.
+Neither sees the builder's report or the other review. Both must pass the same SHA-256.
+A change requires two new reviews. The builder cannot approve or post.
 
-It finds where viewers stop watching, measures the last video's frames and sound, decides what to make next, draws and captions the video, has it reviewed twice, and posts it only if every check passes. The real one is described [on my site](https://mjeneidi.com/agents#channel-system).
+The demo runs nine steps in one command. Python draws the race. Optional agents plan its opening and review seven frames from the export.
+The real builder prompts, accounts, uploading and collectors stay private.
 
 ![Three frames from the video the demo makes](assets/demo.png)
 
-The rules and thresholds come from the real system. Accounts, private data and live uploading are left out, so the demo posts to a local folder.
+## Review test
+
+[12 clean videos and 12 with one mistake](REVIEW-TEST.md), each judged three times with `claude-sonnet-5-6`.
+
+| Gate | Mistakes caught / 36 | Clean videos blocked / 36 |
+|---|---:|---:|
+| Code | 12 | 0 |
+| One AI reviewer | 33 | 5 |
+| Two AI reviewers | 33 | 5 |
+| Code and two AI reviewers | 36 | 5 |
+
+Both reviewers missed the silent video every time. All five false blocks were about a gold banner.
+The second reviewer changed no decisions on this race.
+
+[Raw replies](review-answers.jsonl) and [counts](review-results.json) are included.
+Recompute the table offline with `python3 -m scripts.review_test score`.
 
 ## Run a day
 
 Use Python 3.11+ on macOS or Linux with FFmpeg and ffprobe on PATH.
 FFmpeg needs libass, libx264 and AAC. Use a system font such as Arial or Liberation Sans.
-There are no Python packages to install. No account, network or API key is needed.
+There are no Python packages to install. The default demo and tests need no account, network or API key.
 
 ```sh
 python3 -m channel_engine demo
@@ -32,11 +51,21 @@ Blue changes the opening words. A late receipt reveals a post earlier that day.
 Blue keeps its reviewed video in `demo-output/blue/final.mp4` and holds it.
 Each folder contains the two verdicts and the decision. Only Amber gets a receipt.
 
+`python3 -m channel_engine demo --agents` uses signed-in Claude Code and writes to `demo-output/agents/`.
+It sends synthetic planning data, captions, the winner table and sampled images to the model.
+Reviews can block either channel. All posting stays local.
+
 ```mermaid
 flowchart LR
   S[Lock or resume] --> R[Compare retention] --> F[Inspect prior video]
-  F --> D[Explore or repeat] --> M[Draw race] --> E[Edit]
-  E --> V{Two passes on same bytes?}
+  F --> D[Explore or repeat] --> O[Fixed opening or planner agent]
+  O --> M[Draw race] --> E[Edit]
+  E --> K[Media and lettering]
+  E -->|Agents on| X[Reviewer 1]
+  E -->|Agents on| Y[Reviewer 2]
+  K --> V{All required passes on same bytes?}
+  X --> V
+  Y --> V
   V -->|No| B[Block]
   V -->|Yes| G{Gate still open?}
   G -->|No| H[Hold]
@@ -56,9 +85,11 @@ flowchart LR
 | 2. [Retention](channel_engine/retention.py) | Compare the top and bottom view quarters within one channel. | Missing windows or fewer than three videos per side prevent a diagnosis. |
 | 3. [Frames](channel_engine/frames.py) | Sample motion, cuts, brightness, first sound, mono level and black borders. | A decode error stops measurement. Missing audio fails review. |
 | 4. [Decide](channel_engine/decide.py) | Score formats against the channel's last 20 day-one observations. | Below 10,000 mean views on the latest two mature uploads, explore. Otherwise repeat. |
+| [Planner](channel_engine/agents.py) | Use the decision and largest retention drop to choose two fixed lines or ask Claude for them. | Invalid lines fall back to fixed text. |
 | 5. [Maker](channel_engine/maker.py) | Draw cumulative wins for 18 [men's World Cup finals](https://www.rsssf.org/tablesw/worldcup.html) from 1954 to 2022. | A missing event or failed encode stops the build. |
 | 6. [Edit](channel_engine/edit.py) | Burn timed words as ASS subtitles and normalize audio in two passes. | Overlap, over 10 words/s, cues over 1.2 s or loudness range over 13 LU after retry. |
 | 7. [Review](channel_engine/review.py) | Check the export and its lettering independently. Bind both verdicts to SHA-256. | Frozen start, blank frame, quiet audio, black bars, low or faint text, a failure or changed bytes. |
+| [Reviewer agents](channel_engine/agents.py) | Check the same seven frames against the request, timed words and results table in parallel. | With `--agents`, all four verdicts must pass. Missing, invalid or late answers block. |
 | 8. [Gate and post](channel_engine/post.py) | Recheck timing, copy locally, read back and verify before logging. | A manual hold, daily cap or spacing rule stops posting. A failed readback prevents a receipt. |
 | 9. [Learn](channel_engine/learn.py) | Record the outcome and compare historical median views with and without the format. | A lesson stays a hypothesis until each side has three measured videos. |
 
@@ -107,6 +138,6 @@ Larger channels contribute more videos. Topics, exposure and upload ages vary. T
 - The runner uses a POSIX lock and an alarm. A usage limit leaves a partial status. Rerunning within 20 hours skips completed channels.
   It checkpoints whole channels and omits the production queue and provider retries. The template is inert until configured and installed.
 - Both channels start with work due. The demo skips inventory selection and injects a late log entry before the final gate.
-  Two deterministic checks replace independent editorial reviews. They cannot judge storytelling. Local verification proves byte equality, not public playback.
+  Stills can miss events between samples. A matching local copy cannot prove public playback.
 - The [measurement script](scripts/measure.py) accepts one JSON path per channel. Each file has a `mature` array with `age_h`, `duration` in seconds, `views`, `r1s`, `r3s`, `r10s`, `r50`, `r_end` and optional `engaged_rate`.
-  Running it replaces `results.json`. The demo never calls it. Raw rows, channel identities, collectors and live publishing stay private to protect accounts and audiences.
+  Running it replaces `results.json`. The demo never calls it. Raw rows and channel identities stay private.

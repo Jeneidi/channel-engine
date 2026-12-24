@@ -58,9 +58,9 @@ def board():
     return "".join(lines)
 
 
-def make(folder):
+def make(folder, drawing=None):
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "board.ass").write_text(board())
+    (folder / "board.ass").write_text(drawing or board())
     ff("-f", "lavfi", "-i", "color=c=0x10251f:s=540x960:r=30:d=6", "-i", SOUND,
        "-vf", "ass=board.ass", "-c:v", "libx264", "-preset", "veryfast", "-threads", "2",
        "-c:a", "aac", "board.mp4", cwd=folder)

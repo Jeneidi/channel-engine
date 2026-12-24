@@ -12,6 +12,7 @@ jobs:
           python-version: '3.11'
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-liberation
       - run: python3 -m unittest discover -s tests -v
+      - run: python3 -m scripts.review_test score
       - run: |
           timeout 90 python3 -m channel_engine demo
           test -s demo-output/amber/receipt.json

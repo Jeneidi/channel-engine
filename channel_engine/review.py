@@ -1,4 +1,4 @@
-"""Two independent automated checks stand in for the two editorial reviewers."""
+"""Media and lettering checks plus the publication gate."""
 import hashlib
 from dataclasses import dataclass
 from statistics import fmean, median
@@ -22,9 +22,15 @@ class Verdict:
         return not self.problems
 
 
-def approved(path, verdicts):
+SLOTS = ("reviewer-1", "reviewer-2")
+
+
+def approved(path, verdicts, *, agents=False):
     expected = digest(path)
-    return (len(verdicts) == 2 and {v.reviewer for v in verdicts} == {"media", "captions"}
+    required = {"media", "captions"}
+    if agents:
+        required.update(SLOTS)
+    return (len(verdicts) == len(required) and {v.reviewer for v in verdicts} == required
             and all(v.passed and v.sha256 == expected for v in verdicts))
 
 

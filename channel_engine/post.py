@@ -85,9 +85,9 @@ class FakePublisher:
         return target
 
 
-def post(source, verdicts, gate, publisher: Publisher, receipt):
-    if not approved(source, verdicts):
-        raise ValueError("need two independent passes on this export")
+def post(source, verdicts, gate, publisher: Publisher, receipt, *, agents=False):
+    if not approved(source, verdicts, agents=agents):
+        raise ValueError("need all independent passes on this export")
     allowed, why = gate()  # recheck at the point of publication
     if allowed:
         target = publisher.publish(source)

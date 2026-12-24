@@ -1,0 +1,29 @@
+{
+  "model": "claude-sonnet-5-6",
+  "calls": 144,
+  "denominators": {
+    "caught": 36,
+    "false_blocks": 36
+  },
+  "blocks": {
+    "code": {
+      "caught": 12,
+      "false_blocks": 0
+    },
+    "one": {
+      "caught": 33,
+      "false_blocks": 5
+    },
+    "two": {
+      "caught": 33,
+      "false_blocks": 5
+    },
+    "combined": {
+      "caught": 36,
+      "false_blocks": 5
+    }
+  },
+  "review_usd": 2.1879127,
+  "demo_usd": 0.0919211,
+  "total_usd": 2.2798338
+}
