@@ -142,6 +142,7 @@ class Gates(unittest.TestCase):
         noon = now + timedelta(hours=10)
         self.assertFalse(post.cadence(noon, {}, {"x": now})[0])
         self.assertTrue(post.cadence(noon, {"x": now}, {"x": now}, daily=2)[0])
+        self.assertFalse(post.cadence(noon, {"x": now-timedelta(days=3)}, {"x": now})[0])
 
     def test_trajectory(self):
         gate = post.trajectory

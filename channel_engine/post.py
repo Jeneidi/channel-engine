@@ -58,7 +58,8 @@ def cadence(now, analytics, log, daily=1, held=False):
     if held:
         return False, "manual hold"
     ny = ZoneInfo("America/New_York")
-    posts = {**log, **analytics}
+    # Analytics lag. The newer time wins, so an old reading cannot hide today's post.
+    posts = {k: max(d[k] for d in (log, analytics) if k in d) for k in {*log, *analytics}}
     today = sum(t.astimezone(ny).date() == now.astimezone(ny).date() for t in posts.values())
     gap = min(((now-t).total_seconds()/3600 for t in posts.values()), default=999)
     need = 6 if daily > 1 else 4  # stop clustered posts across midnight
